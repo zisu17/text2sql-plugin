@@ -53,6 +53,14 @@ def test_remote_graph_mcp_configuration():
     }
     assert "headers" not in server
 
+    codex = json.loads((root / ".codex-plugin" / "plugin.json").read_text())
+    codex_config = json.loads((root / codex["mcpServers"]).read_text())
+    assert codex_config["mcpServers"]["text2sql-graph"] == {
+        "url": server["url"],
+        "bearer_token_env_var": "TEXT2SQL_MCP_TOKEN",
+    }
+    assert not (root / "plugin.json").exists()
+
     claude_server = json.loads((root / ".mcp.json").read_text())["mcpServers"]["text2sql-graph"]
     assert claude_server["type"] == server["type"]
     assert claude_server["url"] == server["url"]

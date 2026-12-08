@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "text2sql-graph": {
+      "url": "https://text2sql-graph-mcp-production.up.railway.app/mcp",
+      "bearer_token_env_var": "TEXT2SQL_MCP_TOKEN"
+    }
+  }
+}

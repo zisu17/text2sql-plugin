@@ -32,7 +32,7 @@ codex plugin add text2sql@text2sql-plugin
 Codex에서는 첫 사용 전에 일반 터미널에서 `t2s`를 설치합니다. 플러그인을 업데이트한 뒤에도 다시 실행합니다.
 
 ```bash
-sh ~/.codex/plugins/cache/text2sql-plugin/text2sql/0.7.2/scripts/t2s setup
+sh ~/.codex/plugins/cache/text2sql-plugin/text2sql/0.7.2+codex.1/scripts/t2s setup
 ```
 
 설치 위치가 다르면 해당 플러그인 폴더의 `scripts/t2s` 경로를 사용합니다. 스킬은 `t2s`가 PATH에 없을 때 이 스크립트를 `sh`로 실행합니다.
@@ -58,11 +58,11 @@ uv pip install --python '/path/from/setup/bin/python' 'psycopg[binary]'
 
 ## Graph MCP 연결
 
-플러그인의 `mcp.json`은 [text2sql-graph-mcp](https://text2sql-graph-mcp-production.up.railway.app/mcp) 원격 서버의 연결 정보입니다. 서버 자체는 Railway에서 실행됩니다. 이 서버는 Neo4j에 게시된 활성 시맨틱 모델을 읽습니다. `t2s`는 모델 전체를 받지 않습니다. 명령마다 그 명령이 쓰는 데이터셋·테이블·지표 이름을 같은 서버의 `POST /definition`에 보내고, 그 데이터셋과 그 사이 연결 경로만 담은 정의를 받아 메모리에서 컴파일·검사합니다. 정의가 커져도 받는 양은 질문이 닿는 범위만큼입니다. `GRAPH_VERSION_ID`를 주면 질문을 시작할 때 본 버전과 다를 때 멈춥니다. 이 경로는 MCP 도구가 아니어서 LLM이 부를 수 없습니다. 원본 DB의 행은 MCP가 조회하지 않으므로 실제 값 실행에는 별도 `DATABASE_URL`이 필요합니다.
+[text2sql-graph-mcp](https://text2sql-graph-mcp-production.up.railway.app/mcp)는 Railway에서 실행되고 Neo4j에 게시된 활성 시맨틱 모델을 읽습니다. `t2s`는 모델 전체를 받지 않습니다. 명령마다 그 명령이 쓰는 데이터셋·테이블·지표 이름을 같은 서버의 `POST /definition`에 보내고, 그 데이터셋과 그 사이 연결 경로만 담은 정의를 받아 메모리에서 컴파일·검사합니다. 정의가 커져도 받는 양은 질문이 닿는 범위만큼입니다. `GRAPH_VERSION_ID`를 주면 질문을 시작할 때 본 버전과 다를 때 멈춥니다. 이 경로는 MCP 도구가 아니어서 LLM이 부를 수 없습니다. 원본 DB의 행은 MCP가 조회하지 않으므로 실제 값 실행에는 별도 `DATABASE_URL`이 필요합니다.
 
 서버는 Railway 서비스의 `MCP_API_TOKEN`을 Bearer 토큰으로 요구합니다. 비밀번호나 토큰을 이 저장소와 대화에 넣지 마세요.
 
-- **Codex**: `mcp.json`에 원격 서버와 Bearer 인증 방식을 선언했습니다. 현재 확인한 Codex 데스크톱 버전에서는 설치된 플러그인의 스킬은 보이지만 `api_key` 인증을 선언한 MCP 서버는 플러그인 상세 화면의 MCP 목록에 나타나지 않습니다. 이 경우 `codex mcp add text2sql-graph --url https://text2sql-graph-mcp-production.up.railway.app/mcp --bearer-token-env-var TEXT2SQL_MCP_TOKEN`으로 Codex 전역 MCP에 등록합니다. `codex mcp get text2sql-graph`로 등록 상태를 확인할 수 있습니다. 이 등록은 플러그인 상세 화면의 MCP 항목을 추가하지 않지만 `graph-metadata` 스킬에서 같은 서버의 도구를 쓸 수 있게 합니다. 도구 호출과 `t2s` 실행 시 Codex 프로세스에서 `TEXT2SQL_MCP_TOKEN` 환경변수에 Railway `MCP_API_TOKEN` 값이 설정돼 있어야 합니다. 값을 저장소나 대화에 입력하지 마세요.
+- **Codex**: `.codex-plugin/plugin.json`이 `codex-mcp.json`을 불러옵니다. 데스크톱의 플러그인 상세 화면에서 MCP 서버 `text2sql-graph`를 확인할 수 있습니다. 도구 호출과 `t2s` 실행 시 Codex 프로세스에서 `TEXT2SQL_MCP_TOKEN` 환경변수에 Railway `MCP_API_TOKEN` 값이 설정돼 있어야 합니다. 값을 저장소나 대화에 입력하지 마세요.
 - **Claude Code**: 플러그인을 설치하거나 업데이트한 뒤 `graph_mcp_token` 설정에 Railway `MCP_API_TOKEN`을 입력합니다. 입력값은 Claude Code의 보안 저장소에 보관되며 `.mcp.json`의 인증 헤더에 사용됩니다. `/mcp`에서 `text2sql-graph` 연결 상태를 확인합니다. 이 설정은 Graph MCP 도구에만 쓰입니다. Claude Code는 플러그인 설정값을 Claude가 Bash로 실행하는 명령에 넘기지 않습니다([플러그인 설정 문서](https://code.claude.com/docs/en/plugins-reference)). 그래서 `t2s`가 실행용 모델을 받으려면 Claude Code를 시작하는 셸에도 `TEXT2SQL_MCP_TOKEN` 환경변수에 같은 토큰을 설정해야 합니다. 값을 저장소나 대화에 입력하지 마세요.
 
 연결 후 `graph_list_models`가 활성 모델을 반환하는지 확인합니다. 예를 들어 `$graph-metadata order_lines.revenue 지표의 물리 컬럼 계보 보여줘`처럼 요청합니다. `t2s context`의 `definition.version_id`가 Graph MCP의 활성 `version_id`와 같은지 확인합니다. [Codex 플러그인 인증 설정](https://developers.openai.com/plugins/build/plugins), [Claude Code 플러그인 MCP 설정](https://code.claude.com/docs/en/mcp)을 참고할 수 있습니다.
